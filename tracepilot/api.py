@@ -1,4 +1,4 @@
-"""TracePilot FastAPI接口。"""
+"""Java 故障排查与补丁验证助手的 FastAPI 接口。"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from tracepilot.workflow import RepairWorkflow
 
 
 def create_app(workflow: RepairWorkflow) -> FastAPI:
-    app = FastAPI(title="TracePilot", version="0.1.0")
+    app = FastAPI(title="Java 故障排查与补丁验证助手", version="0.1.0")
 
     @app.get("/health")
     def health() -> dict[str, str]:

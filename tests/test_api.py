@@ -58,6 +58,6 @@ def test_demo_page_is_available(java_fixture: Path, tmp_path: Path) -> None:
     with TestClient(create_app(workflow)) as client:
         response = client.get("/demo")
         assert response.status_code == 200
-        assert "TracePilot" in response.text
+        assert "<h1>Java 故障排查与补丁验证助手</h1>" in response.text
         assert "开始诊断" in response.text
     workflow.close()

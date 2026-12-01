@@ -1,9 +1,9 @@
-# TracePilot
+# Java 故障排查与补丁验证助手
 
 [![CI](https://github.com/xypw/tracepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/xypw/tracepilot/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/xypw/tracepilot)](https://github.com/xypw/tracepilot/releases/tag/v1.0.0)
 
-TracePilot 是一个面向 Java 测试失败的受控修复 Agent。真实模型模式先在隔离副本中搜索、阅读源码并尝试补丁；测试反馈决定下一步调查或修订。只有隔离试修通过后，系统才展示最终 diff 等待人工确认；确认后在正式工作区再次校验文件指纹、写入并运行定向测试，失败时回滚。
+输入 Java 测试失败日志和定向测试类，助手会在隔离副本中复现故障、调查源码并验证候选补丁。试修通过后，开发者可以查看差异并审批。确认后系统再次核对文件指纹，在正式工作区写入并复测，失败时回滚。
 
 模型每轮只能选择受限的 `search`、`read`、`patch` 或 `stop` 动作；搜索、读取、隔离试修、路径校验、确认绑定、正式写入、测试、回滚和幂等回执都由确定性代码执行。离线模式仍使用固定规则规划器，仅用于安全流程回归。
 
@@ -71,7 +71,7 @@ $env:TRACEPILOT_STATE_DIR = "C:\path\to\tracepilot-state"
 ```
 
 打开 `http://127.0.0.1:8020/docs` 查看 FastAPI 接口文档。默认 `TRACEPILOT_PLANNER=offline`，用于无外部 API 的可复现演示。
-打开 `http://127.0.0.1:8020/demo` 可在页面中提交失败日志、查看 diff，并选择确认或拒绝。
+打开 [本机故障排查工作台](http://127.0.0.1:8020/demo)，可提交失败日志、查看补丁差异并选择确认或拒绝。
 
 也可以使用 Docker Compose 启动内置的虚构 Java 故障样例。该 Compose 明确使用容器内的可信本地运行器，不挂载宿主机仓库或 Docker Socket；它不是接收陌生仓库的入口：
 
