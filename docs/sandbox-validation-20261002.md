@@ -28,9 +28,9 @@
 
 ```powershell
 python -m pytest tests/test_sandbox.py tests/test_api.py tests/test_workflow.py tests/test_model_evaluation.py tests/test_agentic_repair.py tests/test_runner_environment.py -q
-$env:TRACEPILOT_DOCKER_TESTS = "1"
+$env:PATCH_ASSISTANT_DOCKER_TESTS = "1"
 python -m pytest tests/test_sandbox_integration.py -q
-Remove-Item Env:TRACEPILOT_DOCKER_TESTS
+Remove-Item Env:PATCH_ASSISTANT_DOCKER_TESTS
 ```
 
 ## 使用边界

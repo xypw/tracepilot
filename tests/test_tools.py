@@ -6,10 +6,10 @@ from unittest.mock import Mock
 from pydantic import ValidationError
 import pytest
 
-from tracepilot.models import PatchProposal, TestResult as RunnerResult
-from tracepilot.planner import RuleBasedPatchPlanner
-from tracepilot.security import WorkspacePolicy, WorkspaceViolation
-from tracepilot.tools import CodeTools, SafePatchApplier
+from patch_assistant.models import PatchProposal, TestResult as RunnerResult
+from patch_assistant.planner import RuleBasedPatchPlanner
+from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
+from patch_assistant.tools import CodeTools, SafePatchApplier
 
 
 class PassingRunner:

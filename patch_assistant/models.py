@@ -1,4 +1,4 @@
-"""TracePilot 的输入、状态和工具结果契约。"""
+"""Java 故障排查与补丁验证助手 的输入、状态和工具结果契约。"""
 
 from __future__ import annotations
 

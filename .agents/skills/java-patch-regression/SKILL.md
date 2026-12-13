@@ -1,9 +1,9 @@
 ---
-name: tracepilot-regression
-description: 验证 TracePilot 的文件访问、Java 测试执行、补丁审批和恢复相关代码改动，选择相关回归并解释离线评测结果；用于开发验收，不用于运行时故障修复。
+name: java-patch-regression
+description: 验证 Java 故障排查与补丁验证助手 的文件访问、Java 测试执行、补丁审批和恢复相关代码改动，选择相关回归并解释离线评测结果；用于开发验收，不用于运行时故障修复。
 ---
 
-# TracePilot 开发回归
+# Java 故障排查与补丁验证助手 开发回归
 
 从仓库根目录检查本轮差异，保留已有未提交改动。按修改位置选择测试，执行与证据口径见 [验证指南](references/validation.md)。已有任务授权适用于其范围内验证；本 Skill 不额外授予模型调用、镜像下载、部署或发布权限。
 

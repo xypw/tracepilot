@@ -7,8 +7,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from tracepilot.models import ApprovalRequest, RepairRequest, RepairRunResponse
-from tracepilot.workflow import RepairWorkflow
+from patch_assistant.models import ApprovalRequest, RepairRequest, RepairRunResponse
+from patch_assistant.workflow import RepairWorkflow
 
 
 def create_app(workflow: RepairWorkflow) -> FastAPI:

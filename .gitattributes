@@ -1,1 +1,1 @@
-tracepilot/run_java_test.sh text eol=lf
+patch_assistant/run_java_test.sh text eol=lf

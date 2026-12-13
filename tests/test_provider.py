@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from tracepilot.providers import OpenAICompatibleModelCaller
+from patch_assistant.providers import OpenAICompatibleModelCaller
 
 
 def test_provider_parses_structured_response_without_real_network() -> None:

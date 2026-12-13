@@ -4,8 +4,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from tracepilot.api import create_app
-from tracepilot.factory import build_offline_workflow
+from patch_assistant.api import create_app
+from patch_assistant.factory import build_offline_workflow
 
 
 FAILURE = "at demo.CustomerService.displayName(CustomerService.java:5)"

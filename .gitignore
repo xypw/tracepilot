@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 .pytest_cache/
-.tracepilot/
+.patch_assistant/
 reports/*.tmp.json
 reports/model-evaluation-zhipu-20260915.json
 reports/model-evaluation-zhipu-smoke.json

@@ -8,14 +8,14 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN python3 -m pip install --no-cache-dir -r requirements.txt
 
-COPY tracepilot ./tracepilot
+COPY patch_assistant ./patch_assistant
 COPY static ./static
 COPY evaluation_fixtures/null-customer-name /workspace/java-project
 
-ENV TRACEPILOT_WORKSPACE_ROOT=/workspace/java-project \
-    TRACEPILOT_STATE_DIR=/workspace/state \
-    TRACEPILOT_PLANNER=offline \
+ENV PATCH_ASSISTANT_WORKSPACE_ROOT=/workspace/java-project \
+    PATCH_ASSISTANT_STATE_DIR=/workspace/state \
+    PATCH_ASSISTANT_PLANNER=offline \
     PYTHONUNBUFFERED=1
 
 EXPOSE 8020
-CMD ["python3", "-m", "uvicorn", "tracepilot.main:app", "--host", "0.0.0.0", "--port", "8020"]
+CMD ["python3", "-m", "uvicorn", "patch_assistant.main:app", "--host", "0.0.0.0", "--port", "8020"]

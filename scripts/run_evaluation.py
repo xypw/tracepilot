@@ -1,4 +1,4 @@
-"""在固定 Java 故障集上运行 TracePilot 离线端到端评测。"""
+"""在固定 Java 故障集上运行 Java 故障排查与补丁验证助手 离线端到端评测。"""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ import shutil
 import tempfile
 from time import perf_counter
 
-from tracepilot.factory import build_offline_workflow
-from tracepilot.models import ApprovalRequest, RepairRequest, RunStatus
-from tracepilot.security import WorkspacePolicy
-from tracepilot.tools import JavacMainTestRunner
+from patch_assistant.factory import build_offline_workflow
+from patch_assistant.models import ApprovalRequest, RepairRequest, RunStatus
+from patch_assistant.security import WorkspacePolicy
+from patch_assistant.tools import JavacMainTestRunner
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +43,7 @@ def parse_args() -> argparse.Namespace:
 
 def evaluate_case(case: dict[str, str], args: argparse.Namespace) -> dict[str, object]:
     started = perf_counter()
-    with tempfile.TemporaryDirectory(prefix=f"tracepilot-{case['case_id']}-") as temp:
+    with tempfile.TemporaryDirectory(prefix=f"patch_assistant-{case['case_id']}-") as temp:
         root = Path(temp) / "workspace"
         state_dir = Path(temp) / "state"
         shutil.copytree(args.fixtures / case["fixture"], root)

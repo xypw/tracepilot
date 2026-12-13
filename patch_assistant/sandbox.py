@@ -11,8 +11,8 @@ from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
 
-from tracepilot.models import TestResult
-from tracepilot.security import WorkspacePolicy
+from patch_assistant.models import TestResult
+from patch_assistant.security import WorkspacePolicy
 
 
 class SandboxUnavailable(RuntimeError):
@@ -147,7 +147,7 @@ class DockerJavacSandboxRunner:
         if not self.script.is_file():
             raise SandboxUnavailable("固定测试脚本缺失，拒绝在宿主机回退运行")
 
-        with TemporaryDirectory(prefix="tracepilot-sandbox-") as temp:
+        with TemporaryDirectory(prefix="patch_assistant-sandbox-") as temp:
             temp_root = Path(temp)
             staged = temp_root / "source"
             staged.mkdir()

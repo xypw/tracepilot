@@ -11,9 +11,9 @@ import shutil
 import tempfile
 from time import perf_counter
 
-from tracepilot.factory import build_model_workflow
-from tracepilot.models import ApprovalRequest, RepairRequest, RunStatus
-from tracepilot.security import WorkspacePolicy
+from patch_assistant.factory import build_model_workflow
+from patch_assistant.models import ApprovalRequest, RepairRequest, RunStatus
+from patch_assistant.security import WorkspacePolicy
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="运行真实模型 Java 修复评测")
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--model", required=True)
-    parser.add_argument("--api-key-env", default="TRACEPILOT_MODEL_API_KEY")
+    parser.add_argument("--api-key-env", default="PATCH_ASSISTANT_MODEL_API_KEY")
     parser.add_argument("--cases", type=Path, default=PROJECT_ROOT / "evaluation_data" / "cases.json")
     parser.add_argument("--fixtures", type=Path, default=PROJECT_ROOT / "evaluation_fixtures")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "reports" / "model-evaluation.json")
@@ -46,7 +46,7 @@ def parse_args() -> argparse.Namespace:
 def evaluate_case(case: dict[str, str], args: argparse.Namespace, api_key: str) -> dict[str, object]:
     started = perf_counter()
     try:
-        with tempfile.TemporaryDirectory(prefix=f"tracepilot-model-{case['case_id']}-") as temp:
+        with tempfile.TemporaryDirectory(prefix=f"patch_assistant-model-{case['case_id']}-") as temp:
             root = Path(temp) / "workspace"
             state = Path(temp) / "state"
             shutil.copytree(args.fixtures / case["fixture"], root)

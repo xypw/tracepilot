@@ -9,9 +9,9 @@ import sys
 
 import pytest
 
-from tracepilot.sandbox import DockerJavacSandboxRunner
-from tracepilot.security import WorkspacePolicy, WorkspaceViolation
-from tracepilot.tools import CodeTools, JavacMainTestRunner
+from patch_assistant.sandbox import DockerJavacSandboxRunner
+from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
+from patch_assistant.tools import CodeTools, JavacMainTestRunner
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows junction acceptance")

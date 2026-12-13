@@ -26,11 +26,11 @@ pytest 的 1 条 warning 是 Starlette 对 AnyIO 旧别名的弃用提醒，不�
 本机需已有项目虚拟环境与 JDK。为避免 Windows 默认临时目录的权限冲突，可在仓库根目录运行：
 
 ```powershell
-$traceTestTemp = Join-Path (Get-Location) ('.tracepilot\review-' + [guid]::NewGuid().ToString('N'))
+$traceTestTemp = Join-Path (Get-Location) ('.patch_assistant\review-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $traceTestTemp -Force | Out-Null
 $env:TEMP=$traceTestTemp
 $env:TMP=$traceTestTemp
-$env:TRACEPILOT_DOCKER_TESTS='0'
+$env:PATCH_ASSISTANT_DOCKER_TESTS='0'
 .\.venv\Scripts\python.exe -X utf8 -m pytest -q -ra -o addopts='' -p no:cacheprovider --basetemp (Join-Path $traceTestTemp 'pytest')
 .\.venv\Scripts\python.exe -X utf8 -m scripts.run_evaluation --output reports/review-reproduction.tmp.json
 ```

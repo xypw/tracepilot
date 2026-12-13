@@ -13,10 +13,10 @@ from time import perf_counter
 
 from fastapi.testclient import TestClient
 
-from tracepilot.api import create_app
-from tracepilot.factory import build_offline_workflow
-from tracepilot.skill_loader import load_java_test_triage_skill
-import tracepilot.skill_loader as skill_loader
+from patch_assistant.api import create_app
+from patch_assistant.factory import build_offline_workflow
+from patch_assistant.skill_loader import load_java_test_triage_skill
+import patch_assistant.skill_loader as skill_loader
 
 
 SOURCE = "src/main/java/demo/CustomerService.java"
@@ -43,7 +43,7 @@ def main() -> int:
     def check(name: str, condition: bool) -> None:
         checks[name] = bool(condition)
 
-    with tempfile.TemporaryDirectory(prefix="tracepilot-deployment-acceptance-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="patch_assistant-deployment-acceptance-") as temporary:
         temp = Path(temporary)
 
         def build(name: str, *, fresh: bool = True):

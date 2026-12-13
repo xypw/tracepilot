@@ -24,4 +24,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t tracepilot:ci .
+      - run: docker build -t patch_assistant:ci .

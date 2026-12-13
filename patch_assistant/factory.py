@@ -1,15 +1,15 @@
-"""根据工作区配置组装 TracePilot 的运行时依赖。"""
+"""根据工作区配置组装 Java 故障排查与补丁验证助手 的运行时依赖。"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from tracepilot.planner import AgenticPatchPlanner, RuleBasedPatchPlanner
-from tracepilot.providers import OpenAICompatibleModelCaller
-from tracepilot.sandbox import DockerJavacSandboxRunner
-from tracepilot.security import WorkspacePolicy
-from tracepilot.tools import CodeTools, JavacMainTestRunner, SafePatchApplier
-from tracepilot.workflow import RepairWorkflow
+from patch_assistant.planner import AgenticPatchPlanner, RuleBasedPatchPlanner
+from patch_assistant.providers import OpenAICompatibleModelCaller
+from patch_assistant.sandbox import DockerJavacSandboxRunner
+from patch_assistant.security import WorkspacePolicy
+from patch_assistant.tools import CodeTools, JavacMainTestRunner, SafePatchApplier
+from patch_assistant.workflow import RepairWorkflow
 
 
 def build_offline_workflow(

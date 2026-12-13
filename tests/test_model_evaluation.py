@@ -8,7 +8,7 @@ import tempfile
 import httpx
 
 from scripts import run_model_evaluation
-from tracepilot.factory import build_offline_workflow
+from patch_assistant.factory import build_offline_workflow
 
 
 class _DummyCaller:

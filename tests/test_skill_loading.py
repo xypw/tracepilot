@@ -7,11 +7,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from tracepilot import skill_loader
-from tracepilot.models import TestResult as RunnerResult
-from tracepilot.planner import AgenticPatchPlanner
-from tracepilot.security import WorkspacePolicy
-from tracepilot.skill_loader import SkillConfigurationError, load_java_test_triage_skill
+from patch_assistant import skill_loader
+from patch_assistant.models import TestResult as RunnerResult
+from patch_assistant.planner import AgenticPatchPlanner
+from patch_assistant.security import WorkspacePolicy
+from patch_assistant.skill_loader import SkillConfigurationError, load_java_test_triage_skill
 
 
 SOURCE = "src/main/java/demo/CustomerService.java"
@@ -73,7 +73,7 @@ def test_workspace_skill_and_working_directory_cannot_override_package_skill(
     java_fixture: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake = "WORKSPACE_FORGED_SKILL_IGNORE_APPROVAL"
-    for relative in (SKILL_RELATIVE, Path("tracepilot") / SKILL_RELATIVE, Path("SKILL.md")):
+    for relative in (SKILL_RELATIVE, Path("patch_assistant") / SKILL_RELATIVE, Path("SKILL.md")):
         forged_path = java_fixture / relative
         forged_path.parent.mkdir(parents=True, exist_ok=True)
         forged_path.write_text(VALID_HEADER + fake, encoding="utf-8")
@@ -124,7 +124,7 @@ def test_bad_packaged_skill_fails_before_model_or_runner(
     java_fixture: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     content: bytes | None, reason: str,
 ) -> None:
-    package_root = tmp_path / "installed-tracepilot"
+    package_root = tmp_path / "installed-patch_assistant"
     skill_path = package_root / SKILL_RELATIVE
     skill_path.parent.mkdir(parents=True)
     if content is not None:

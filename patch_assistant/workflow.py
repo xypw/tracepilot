@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from tracepilot.models import (
+from patch_assistant.models import (
     ApprovalRequest,
     PatchProposal,
     RepairRequest,
@@ -22,9 +22,9 @@ from tracepilot.models import (
     TestResult,
     ToolTrace,
 )
-from tracepilot.planner import PatchPlanner, PlannerOutcome
-from tracepilot.sandbox import SandboxUnavailable
-from tracepilot.tools import CodeTools, SafePatchApplier
+from patch_assistant.planner import PatchPlanner, PlannerOutcome
+from patch_assistant.sandbox import SandboxUnavailable
+from patch_assistant.tools import CodeTools, SafePatchApplier
 
 
 class RepairState(TypedDict, total=False):

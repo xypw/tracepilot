@@ -35,7 +35,7 @@
 python -m scripts.deployment_acceptance_20261009 --fixtures evaluation_fixtures --output reports/deployment-local.tmp.json
 ```
 
-仅用于本仓库可信虚构夹具；脚本显式使用本地 JDK 运行器，不用于未知仓库。真实容器检查遵循开发回归 Skill 的 opt-in 流程：准备可信镜像，设置 `TRACEPILOT_DOCKER_TESTS=1`，运行 `tests/test_sandbox_integration.py`；Skill 回归入口是 `tests/test_skill_loading.py`。
+仅用于本仓库可信虚构夹具；脚本显式使用本地 JDK 运行器，不用于未知仓库。真实容器检查遵循开发回归 Skill 的 opt-in 流程：准备可信镜像，设置 `PATCH_ASSISTANT_DOCKER_TESTS=1`，运行 `tests/test_sandbox_integration.py`；Skill 回归入口是 `tests/test_skill_loading.py`。
 
 ## 能力边界
 

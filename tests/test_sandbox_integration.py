@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from tracepilot.sandbox import DockerJavacSandboxRunner
+from patch_assistant.sandbox import DockerJavacSandboxRunner
 
 
 @pytest.mark.skipif(
-    os.environ.get("TRACEPILOT_DOCKER_TESTS") != "1",
+    os.environ.get("PATCH_ASSISTANT_DOCKER_TESTS") != "1",
     reason="Requires explicit Docker acceptance and a preloaded JDK image",
 )
 def test_real_container_blocks_host_access_and_source_writes(
@@ -45,7 +45,7 @@ public class SandboxProbe {
         require(status.contains("Uid:\t65534\t65534\t65534\t65534"), "non-root UID");
         require(status.contains("CapEff:\t0000000000000000"), "dropped capabilities");
         require(status.contains("NoNewPrivs:\t1"), "no new privileges");
-        require(System.getenv("TRACEPILOT_TEST_HOST_SECRET") == null, "host secret leaked");
+        require(System.getenv("PATCH_ASSISTANT_TEST_HOST_SECRET") == null, "host secret leaked");
         require(!Files.exists(Path.of("/var/run/docker.sock")), "Docker socket exposed");
         require(!Files.exists(Path.of("/workspace/.env")), "private file staged");
         require(!Files.exists(Path.of("/workspace/RootExtra.java")), "extra source staged");
@@ -54,7 +54,7 @@ public class SandboxProbe {
                     "external network interface exposed");
         }
         expectWriteDenied(Path.of("/workspace/src/test/java/demo/SandboxProbe.java"));
-        expectWriteDenied(Path.of("/tracepilot-root-write-probe"));
+        expectWriteDenied(Path.of("/patch_assistant-root-write-probe"));
         Files.writeString(Path.of("/tmp/sandbox-probe"), "temporary storage works");
         require(Files.readString(Path.of("/sys/fs/cgroup/memory.max")).trim()
                 .equals("536870912"), "memory cap");
@@ -68,7 +68,7 @@ public class SandboxProbe {
     root = tmp_path / "workspace"
     (root / ".env").write_text("TEST_ONLY_SECRET=not-for-container", encoding="utf-8")
     (root / "RootExtra.java").write_text("class RootExtra {}", encoding="utf-8")
-    monkeypatch.setenv("TRACEPILOT_TEST_HOST_SECRET", "synthetic-host-secret")
+    monkeypatch.setenv("PATCH_ASSISTANT_TEST_HOST_SECRET", "synthetic-host-secret")
     original = source.read_bytes()
 
     result = DockerJavacSandboxRunner(root).run("demo.SandboxProbe")

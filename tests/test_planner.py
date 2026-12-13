@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tracepilot.planner import RuleBasedPatchPlanner
-from tracepilot.security import WorkspacePolicy
-from tracepilot.tools import CodeTools
+from patch_assistant.planner import RuleBasedPatchPlanner
+from patch_assistant.security import WorkspacePolicy
+from patch_assistant.tools import CodeTools
 
 
 def test_rule_planner_proposes_source_bound_patch(java_fixture: Path) -> None:

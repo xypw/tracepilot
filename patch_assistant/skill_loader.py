@@ -1,4 +1,4 @@
-"""只从 TracePilot 自身安装目录加载受信任的调查规程。"""
+"""只从 Java 故障排查与补丁验证助手 自身安装目录加载受信任的调查规程。"""
 
 from __future__ import annotations
 

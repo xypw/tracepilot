@@ -1,6 +1,6 @@
 # 验证指南
 
-以下路径均相对 TracePilot 仓库根目录。使用项目虚拟环境；Windows 通常为 `.venv/Scripts/python.exe`，Linux 为 `.venv/bin/python`。
+以下路径均相对 Java 故障排查与补丁验证助手 仓库根目录。使用项目虚拟环境；Windows 通常为 `.venv/Scripts/python.exe`，Linux 为 `.venv/bin/python`。
 
 ## 按改动选择
 
@@ -36,7 +36,7 @@ python -m scripts.run_evaluation --output reports/boundary-regression.tmp.json
 
 ## 真实容器
 
-Docker 引擎可用且可信 JDK 镜像已准备时，设置 `TRACEPILOT_DOCKER_TESTS=1` 后运行 `tests/test_sandbox_integration.py`。该探针只编译虚构 Java 源码，不调用模型。检查容器用户、网络、只读挂载、凭据隔离和资源上限；支持范围见仓库 `docs/sandbox-validation-20261002.md`。
+Docker 引擎可用且可信 JDK 镜像已准备时，设置 `PATCH_ASSISTANT_DOCKER_TESTS=1` 后运行 `tests/test_sandbox_integration.py`。该探针只编译虚构 Java 源码，不调用模型。检查容器用户、网络、只读挂载、凭据隔离和资源上限；支持范围见仓库 `docs/sandbox-validation-20261002.md`。
 
 普通 pytest 会跳过该 opt-in 测试。它未运行时应明确写“真实容器未验收”，不要只展示其余测试全绿。不要给 API 容器挂载 Docker Socket 来绕过运行器不可用。
 

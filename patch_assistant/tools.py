@@ -13,8 +13,8 @@ import sqlite3
 from threading import RLock
 from typing import Protocol
 
-from tracepilot.models import FileMatch, PatchProposal, TestResult
-from tracepilot.security import WorkspacePolicy, WorkspaceViolation
+from patch_assistant.models import FileMatch, PatchProposal, TestResult
+from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
 
 
 def test_process_environment() -> dict[str, str]:
@@ -133,7 +133,7 @@ class JavacMainTestRunner:
         source_files = [str(path) for path in self.policy.java_source_files()]
         if not source_files:
             raise ValueError("仓库中没有Java源文件")
-        with tempfile.TemporaryDirectory(prefix="tracepilot-javac-") as output_dir:
+        with tempfile.TemporaryDirectory(prefix="patch_assistant-javac-") as output_dir:
             compile_command = [
                 self.javac_executable,
                 "-proc:none",

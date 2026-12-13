@@ -5,7 +5,7 @@ import errno
 
 import pytest
 
-from tracepilot.security import WorkspacePolicy, WorkspaceViolation
+from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
 
 
 def test_policy_rejects_path_traversal(java_fixture: Path) -> None:
@@ -36,7 +36,7 @@ def test_policy_rejects_non_allowlisted_suffix(java_fixture: Path) -> None:
         ".aws/credentials.yml",
         ".env.yaml",
         ".git/config.md",
-        ".tracepilot/state.yml",
+        ".patch_assistant/state.yml",
         "target/Generated.java",
         "node_modules/library/Config.java",
     ],

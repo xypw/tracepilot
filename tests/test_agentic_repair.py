@@ -8,11 +8,11 @@ import shutil
 import httpx
 import pytest
 
-from tracepilot.models import ApprovalRequest, RepairRequest, RunStatus, TestResult as RunnerResult
-from tracepilot.planner import AgenticPatchPlanner, RuleBasedPatchPlanner
-from tracepilot.security import WorkspacePolicy, WorkspaceViolation
-from tracepilot.tools import CodeTools, JavacMainTestRunner, SafePatchApplier
-from tracepilot.workflow import RepairWorkflow
+from patch_assistant.models import ApprovalRequest, RepairRequest, RunStatus, TestResult as RunnerResult
+from patch_assistant.planner import AgenticPatchPlanner, RuleBasedPatchPlanner
+from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
+from patch_assistant.tools import CodeTools, JavacMainTestRunner, SafePatchApplier
+from patch_assistant.workflow import RepairWorkflow
 
 
 SOURCE = "src/main/java/demo/CustomerService.java"

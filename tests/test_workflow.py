@@ -7,12 +7,12 @@ from threading import Event
 import pytest
 from langgraph.types import Command
 
-from tracepilot.factory import build_offline_workflow
-from tracepilot.models import ApprovalRequest, RepairRequest, RunStatus, TestResult as RunnerResult
-from tracepilot.planner import RuleBasedPatchPlanner
-from tracepilot.security import WorkspacePolicy
-from tracepilot.tools import CodeTools, SafePatchApplier
-from tracepilot.workflow import RepairWorkflow
+from patch_assistant.factory import build_offline_workflow
+from patch_assistant.models import ApprovalRequest, RepairRequest, RunStatus, TestResult as RunnerResult
+from patch_assistant.planner import RuleBasedPatchPlanner
+from patch_assistant.security import WorkspacePolicy
+from patch_assistant.tools import CodeTools, SafePatchApplier
+from patch_assistant.workflow import RepairWorkflow
 
 
 FAILURE = (

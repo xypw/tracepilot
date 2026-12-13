@@ -1,7 +1,7 @@
 # Java 故障排查与补丁验证助手
 
-[![CI](https://github.com/xypw/tracepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/xypw/tracepilot/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/xypw/tracepilot)](https://github.com/xypw/tracepilot/releases/tag/v1.0.0)
+[![CI](https://github.com/xypw/java-patch-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/xypw/java-patch-assistant/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xypw/java-patch-assistant)](https://github.com/xypw/java-patch-assistant/releases/tag/v1.0.0)
 
 输入 Java 测试失败日志和定向测试类，助手会在隔离副本中复现故障、调查源码并验证候选补丁。试修通过后，开发者可以查看差异并审批。确认后系统再次核对文件指纹，在正式工作区写入并复测，失败时回滚。
 
@@ -48,9 +48,9 @@ LangGraph 负责审批和执行状态，SQLite 保存检查点与幂等回执；
 - 补丁同时绑定源文件 SHA-256 与提案 SHA-256；确认后源文件变化则拒绝执行。
 - 测试失败自动恢复原文件；执行回执状态不明确时停止自动重试并要求人工检查。
 
-项目的开发验证 Skill 位于 [tracepilot-regression](.agents/skills/tracepilot-regression/SKILL.md)，用于根据代码改动选择回归与解释验证证据。它不参与模型运行时的权限判定。
+项目的开发验证 Skill 位于 [java-patch-regression](.agents/skills/java-patch-regression/SKILL.md)，用于根据代码改动选择回归与解释验证证据。它不参与模型运行时的权限判定。
 
-模型调查时，`AgenticPatchPlanner` 从安装包固定位置加载 [java-test-triage](tracepilot/skills/java-test-triage/SKILL.md)，将调查规程加入每轮请求。被调查仓库的同名文件不能覆盖此规程；缺失或无效的 Skill 配置会明确失败。Skill 指导如何调查，文件范围、审批和执行权限仍由程序决定。
+模型调查时，`AgenticPatchPlanner` 从安装包固定位置加载 [java-test-triage](patch_assistant/skills/java-test-triage/SKILL.md)，将调查规程加入每轮请求。被调查仓库的同名文件不能覆盖此规程；缺失或无效的 Skill 配置会明确失败。Skill 指导如何调查，文件范围、审批和执行权限仍由程序决定。
 
 正式执行回执绑定工作区、任务编号和补丁摘要；同一任务重试复用回执，新任务不能复用旧任务的成功结果。单个工作流实例对同一任务的审批串行处理，已接受的决定不能被相反决定覆盖。正式测试结束后再次核对目标文件，源码在测试期间变化则保留外部编辑并返回 `RESULT_UNKNOWN`。这些锁仅覆盖当前单实例用法，不构成跨进程审批保障。
 
@@ -65,12 +65,12 @@ LangGraph 负责审批和执行状态，SQLite 保存检查点与幂等回执；
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:TRACEPILOT_WORKSPACE_ROOT = "C:\path\to\java-project"
-$env:TRACEPILOT_STATE_DIR = "C:\path\to\tracepilot-state"
-.\.venv\Scripts\python.exe -m uvicorn tracepilot.main:app --port 8020
+$env:PATCH_ASSISTANT_WORKSPACE_ROOT = "C:\path\to\java-project"
+$env:PATCH_ASSISTANT_STATE_DIR = "C:\path\to\patch_assistant-state"
+.\.venv\Scripts\python.exe -m uvicorn patch_assistant.main:app --port 8020
 ```
 
-打开 `http://127.0.0.1:8020/docs` 查看 FastAPI 接口文档。默认 `TRACEPILOT_PLANNER=offline`，用于无外部 API 的可复现演示。
+打开 `http://127.0.0.1:8020/docs` 查看 FastAPI 接口文档。默认 `PATCH_ASSISTANT_PLANNER=offline`，用于无外部 API 的可复现演示。
 打开 [本机故障排查工作台](http://127.0.0.1:8020/demo)，可提交失败日志、查看补丁差异并选择确认或拒绝。
 
 也可以使用 Docker Compose 启动内置的虚构 Java 故障样例。该 Compose 明确使用容器内的可信本地运行器，不挂载宿主机仓库或 Docker Socket；它不是接收陌生仓库的入口：
@@ -79,14 +79,14 @@ $env:TRACEPILOT_STATE_DIR = "C:\path\to\tracepilot-state"
 docker compose up --build
 ```
 
-若仅在本机对自己信任的 Java 样例使用旧运行器，可显式设置 `TRACEPILOT_TRUSTED_LOCAL_RUNNER=1`，同时配置 `TRACEPILOT_JAVA`、`TRACEPILOT_JAVAC`。不要对陌生项目启用这个开关。真实模型路径始终要求独立测试容器；不要为了让容器内的 API 使用 Docker 而向其挂载 Docker Socket。
+若仅在本机对自己信任的 Java 样例使用旧运行器，可显式设置 `PATCH_ASSISTANT_TRUSTED_LOCAL_RUNNER=1`，同时配置 `PATCH_ASSISTANT_JAVA`、`PATCH_ASSISTANT_JAVAC`。不要对陌生项目启用这个开关。真实模型路径始终要求独立测试容器；不要为了让容器内的 API 使用 Docker 而向其挂载 Docker Socket。
 
 准备好镜像后，可显式运行一条真实容器验收。该测试使用虚构 Java 源码，检查非 root、无外部网络接口、只读源码和根目录、私有环境变量隔离以及资源限制，不调用模型：
 
 ```powershell
-$env:TRACEPILOT_DOCKER_TESTS = "1"
+$env:PATCH_ASSISTANT_DOCKER_TESTS = "1"
 .\.venv\Scripts\python.exe -m pytest tests/test_sandbox_integration.py -q
-Remove-Item Env:TRACEPILOT_DOCKER_TESTS
+Remove-Item Env:PATCH_ASSISTANT_DOCKER_TESTS
 ```
 
 普通单元测试会跳过这条需要 Docker 的验收；它的通过结果不能替代容器运行时本身的安全审计。
@@ -94,10 +94,10 @@ Remove-Item Env:TRACEPILOT_DOCKER_TESTS
 真实模型模式还需要：
 
 ```powershell
-$env:TRACEPILOT_PLANNER = "model"
-$env:TRACEPILOT_MODEL_BASE_URL = "https://provider.example/v1"
-$env:TRACEPILOT_MODEL_API_KEY = "your-key"
-$env:TRACEPILOT_MODEL = "your-model"
+$env:PATCH_ASSISTANT_PLANNER = "model"
+$env:PATCH_ASSISTANT_MODEL_BASE_URL = "https://provider.example/v1"
+$env:PATCH_ASSISTANT_MODEL_API_KEY = "your-key"
+$env:PATCH_ASSISTANT_MODEL = "your-model"
 ```
 
 不要把密钥写入仓库。发送到模型的内容包含失败日志、模型主动读取的允许文件片段及隔离测试输出，使用真实业务代码前应完成数据分级和供应商授权。
@@ -152,3 +152,11 @@ GitHub Actions 会运行 Python 测试、12 类离线端到端评测并构建 Do
 - 当前真实模型调查路径使用单模块 Javac 主类测试与单文件补丁，尚未覆盖多模块构建图和多文件联合修复。
 - 真实模型接口与批量评测入口已实现；外部模型结果必须在获得明确数据授权并实际运行后才能作为项目指标。
 - SQLite 适合个人演示；多实例服务应改用共享检查点与分布式执行回执。
+
+## 历史验收记录
+
+历史报告中的项目名、命令和路径已统一为现名，评测数值沿用原记录。[核对原始报告和当时的源码](https://github.com/xypw/java-patch-assistant/tree/ef0605e1cc8a27a8070c1e083bd88863ae9b4446)。
+
+## 既有任务升级
+
+将 PATCH_ASSISTANT_STATE_DIR 指向原检查点与回执所在目录。重建旧演示容器前，停止写入并导出其 /workspace/state，再将该目录持久挂载到新容器的同一路径。恢复任务时同时保留检查点、回执和关联工作区。

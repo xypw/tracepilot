@@ -8,9 +8,9 @@ import sys
 
 import pytest
 
-from tracepilot.factory import build_model_workflow, build_offline_workflow
-from tracepilot.models import RepairRequest, RunStatus
-from tracepilot.sandbox import DockerJavacSandboxRunner, SandboxUnavailable
+from patch_assistant.factory import build_model_workflow, build_offline_workflow
+from patch_assistant.models import RepairRequest, RunStatus
+from patch_assistant.sandbox import DockerJavacSandboxRunner, SandboxUnavailable
 
 
 def test_sandbox_stages_only_java_and_applies_limits(

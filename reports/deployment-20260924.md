@@ -19,7 +19,7 @@
 
 ## 复现
 
-将 `evaluation_fixtures/null-customer-name` 复制到新的工作区副本，按 README 的本地启动步骤设置 `TRACEPILOT_WORKSPACE_ROOT`、独立的 `TRACEPILOT_STATE_DIR`、`TRACEPILOT_PLANNER=offline` 和 Java 路径。服务启动后执行：
+将 `evaluation_fixtures/null-customer-name` 复制到新的工作区副本，按 README 的本地启动步骤设置 `PATCH_ASSISTANT_WORKSPACE_ROOT`、独立的 `PATCH_ASSISTANT_STATE_DIR`、`PATCH_ASSISTANT_PLANNER=offline` 和 Java 路径。服务启动后执行：
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/smoke_deployed_runtime.py --workspace <工作区副本> --allow-demo-write
