@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sqlite3
 from threading import Lock, RLock
@@ -13,6 +14,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
+from patch_assistant.process_scope import check_cancelled
 from patch_assistant.models import (
     ApprovalRequest,
     PatchProposal,
@@ -22,7 +24,8 @@ from patch_assistant.models import (
     TestResult,
     ToolTrace,
 )
-from patch_assistant.planner import PatchPlanner, PlannerOutcome
+from patch_assistant.planner import PatchPlanner, PlannerOutcome, RuleBasedPatchPlanner
+from patch_assistant.investigation import investigate
 from patch_assistant.sandbox import SandboxUnavailable
 from patch_assistant.tools import CodeTools, SafePatchApplier
 
@@ -36,6 +39,7 @@ class RepairState(TypedDict, total=False):
     proposal: dict[str, Any]
     diff_preview: str
     approved: bool
+    trial_snapshot: dict[str, Any]
     baseline_test_result: dict[str, Any]
     test_result: dict[str, Any]
     trace: list[dict[str, Any]]
@@ -53,6 +57,7 @@ class RepairWorkflow:
     ) -> None:
         self.code_tools = code_tools
         self.planner = planner
+        self.trial_gate = None
         self.applier = applier
         # Single workflow instance only; cross-process ownership needs a shared
         # transactional execution/approval store rather than Python locks.
@@ -89,12 +94,17 @@ class RepairWorkflow:
 
     def _propose(self, state: RepairState) -> dict[str, Any]:
         try:
+            check_cancelled()
             planned = self.planner.propose(
                 failure_text=state["failure_text"],
                 candidate_files=state["candidate_files"],
                 test_target=state["test_target"],
                 baseline_result=TestResult.model_validate(state["baseline_test_result"]),
             )
+            if self.trial_gate:
+                candidate = planned.proposal if isinstance(planned, PlannerOutcome) else planned
+                trial_snapshot = self.trial_gate.verify(candidate)
+            check_cancelled()
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
             return {
@@ -116,13 +126,22 @@ class RepairWorkflow:
             }
         proposal = planned.proposal if isinstance(planned, PlannerOutcome) else planned
         trace = list(state.get("trace", []))
+        if isinstance(self.planner, RuleBasedPatchPlanner):
+            evidence = investigate(self.code_tools.policy, state["failure_text"])
+            if evidence:
+                trace.append(ToolTrace(step=len(trace) + 1, tool="static_evidence",
+                                       summary=json.dumps(evidence, ensure_ascii=False)[:2000]).model_dump())
         if isinstance(planned, PlannerOutcome):
             for tool, summary in planned.events:
                 trace.append(ToolTrace(step=len(trace) + 1, tool=tool,
                                        summary=summary).model_dump())
+        if self.trial_gate:
+            trace.append(ToolTrace(step=len(trace) + 1, tool="regression_gate",
+                                   summary=f"隔离试修通过，已回放 {len(trial_snapshot['targets'])} 项测试").model_dump())
         trace.append(ToolTrace(step=len(trace) + 1, tool="propose_patch",
                                summary=proposal.explanation).model_dump())
         return {
+            **({"trial_snapshot": trial_snapshot} if self.trial_gate else {}),
             "proposal": proposal.model_dump(),
             "diff_preview": self.applier.preview(proposal),
             "status": RunStatus.WAITING_APPROVAL.value,
@@ -296,6 +315,12 @@ class RepairWorkflow:
             return self.get(run_id)
         if current.status != RunStatus.WAITING_APPROVAL or current.proposal is None:
             raise ValueError("当前任务不在等待确认状态")
+        if approval.approved:
+            frozen = snapshot.values.get("trial_snapshot")
+            if self.trial_gate:
+                self.trial_gate.replay(current.proposal, frozen)
+            elif frozen is not None:
+                raise ValueError("回归配置发生变化，请重新诊断")
         self.graph.invoke(Command(resume=approval.model_dump()), config=self._config(run_id))
         return self.get(run_id)
 

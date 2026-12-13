@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 import os
 import re
-import subprocess
 import tempfile
 import sqlite3
 from threading import RLock
 from typing import Protocol
 
+from patch_assistant.process_scope import run_managed
 from patch_assistant.models import FileMatch, PatchProposal, TestResult
 from patch_assistant.security import WorkspacePolicy, WorkspaceViolation
 
@@ -88,7 +88,7 @@ class MavenTestRunner:
         if not self._TARGET.fullmatch(test_target):
             raise WorkspaceViolation("测试目标不在白名单格式内")
         command = [self.executable, "-B", "-ntp", f"-Dtest={test_target}", "test"]
-        completed = subprocess.run(
+        completed = run_managed(
             command,
             cwd=self.root,
             text=True,
@@ -148,7 +148,7 @@ class JavacMainTestRunner:
                 output_dir,
                 *source_files,
             ]
-            compiled = subprocess.run(
+            compiled = run_managed(
                 compile_command,
                 cwd=self.root,
                 text=True,
@@ -168,7 +168,7 @@ class JavacMainTestRunner:
                     output_tail=output,
                 )
             test_command = [self.java_executable, "-ea", "-cp", output_dir, test_target]
-            tested = subprocess.run(
+            tested = run_managed(
                 test_command,
                 cwd=self.root,
                 text=True,

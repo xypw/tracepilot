@@ -1,0 +1,33 @@
+{
+  "fixture": "null-customer-name",
+  "model": "qwen3-vl:4b",
+  "budget": 6,
+  "requests": 6,
+  "actions": [
+    {
+      "action": "read",
+      "relative_path": "src/main/java/demo/CustomerService.java"
+    }
+  ],
+  "passed": false,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "locate_stack_files",
+      "summary": "定位到2个候选文件"
+    },
+    {
+      "step": 2,
+      "tool": "run_targeted_test",
+      "summary": "已复现测试失败"
+    },
+    {
+      "step": 3,
+      "tool": "diagnosis_failed",
+      "summary": "已达到调查步骤上限，未找到通过定向测试的补丁"
+    }
+  ],
+  "status": "FAILED",
+  "unchanged_until_approval": true,
+  "diff": null
+}

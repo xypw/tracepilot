@@ -35,7 +35,18 @@
 at demo.CustomerService.displayName(CustomerService.java:5)</textarea>
       <label for="target">定向测试类</label>
       <input id="target" value="demo.CustomerServiceTest">
+      <details>
+        <summary>从 MCP 测试日志导入</summary>
+        <label><input type="checkbox" id="live-mcp" style="width:auto"> 直接读取服务端配置的本机 MCP 测试日志</label>
+        <label for="log-file">工具响应文件（可选，最多 32 MiB）</label>
+        <input id="log-file" type="file">
+        <label for="transport">消息格式</label>
+        <select id="transport"><option value="stdio">stdio</option><option value="sse">SSE</option></select>
+        <label for="request-id">工具请求 ID</label><input id="request-id" value="1">
+        <p>选择文件后，诊断将使用对应请求的测试日志。只导入可信样例。</p>
+      </details>
       <button id="start" class="primary">开始诊断</button>
+      <button id="cancel" type="button" hidden>取消诊断</button>
       <button id="approve" class="approve" disabled>确认并执行</button>
       <button id="reject" class="reject" disabled>拒绝</button>
       <p>状态：<span id="status" class="status">未开始</span></p>
@@ -69,26 +80,66 @@ at demo.CustomerService.displayName(CustomerService.java:5)</textarea>
     return data;
   }
 
-  document.querySelector('#start').addEventListener('click', async () => {
+  const start = document.querySelector('#start');
+  const cancel = document.querySelector('#cancel');
+  let controller;
+  cancel.addEventListener('click', () => controller?.abort());
+  start.addEventListener('click', async () => {
+    if (start.disabled) return;
+    current = null;
+    start.disabled = approve.disabled = reject.disabled = true;
+    cancel.hidden = false;
+    controller = new AbortController();
+    status.textContent = '正在诊断';
+    output.textContent = '正在复现故障并检查候选补丁…';
     try {
-      show(await request('/runs', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          failure_text: document.querySelector('#failure').value,
-          test_target: document.querySelector('#target').value
-        })
-      }));
-    } catch (error) { status.textContent = '失败'; output.textContent = error.message; }
+      const file = document.querySelector('#log-file').files[0];
+      const target = document.querySelector('#target').value;
+      const options = {method: 'POST', signal: controller.signal};
+      if (document.querySelector('#live-mcp').checked) {
+        if (file) throw new Error('请先移除已选文件，或取消直接读取');
+        const params = new URLSearchParams({
+          transport: document.querySelector('#transport').value, test_target: target
+        });
+        show(await request('/runs/live-mcp?' + params, options));
+      } else if (file) {
+        if (file.size > 32 * 1024 * 1024) throw new Error('文件超过 32 MiB');
+        const params = new URLSearchParams({
+          transport: document.querySelector('#transport').value,
+          request_id: document.querySelector('#request-id').value,
+          test_target: target
+        });
+        show(await request('/runs/from-mcp?' + params, {...options, body: file}));
+      } else {
+        show(await request('/runs', {
+          ...options, headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({failure_text: document.querySelector('#failure').value, test_target: target})
+        }));
+      }
+    } catch (error) {
+      status.textContent = error.name === 'AbortError' ? '已请求取消' : '失败';
+      output.textContent = error.name === 'AbortError' ? '已停止等待诊断结果。' : error.message;
+    } finally {
+      cancel.hidden = true;
+      start.disabled = false;
+      controller = null;
+    }
   });
 
   async function decide(approved) {
-    if (!current?.proposal) return;
+    if (!current?.proposal || start.disabled) return;
+    start.disabled = approve.disabled = reject.disabled = true;
     try {
       show(await request(`/runs/${current.run_id}/approval`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({approved, proposal_digest: current.proposal.proposal_digest})
       }));
-    } catch (error) { status.textContent = '失败'; output.textContent = error.message; }
+    } catch (error) {
+      status.textContent = '请核对任务状态';
+      output.textContent = error.message;
+    } finally {
+      start.disabled = false;
+    }
   }
   approve.addEventListener('click', () => decide(true));
   reject.addEventListener('click', () => decide(false));

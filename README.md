@@ -1,11 +1,25 @@
 # Java 故障排查与补丁验证助手
 
-[![CI](https://github.com/xypw/java-patch-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/xypw/java-patch-assistant/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/xypw/java-patch-assistant)](https://github.com/xypw/java-patch-assistant/releases/tag/v1.0.0)
+[复现指南](reports/trial-verification.md) · [真实模型补丁与执行轨迹](reports/local-java-verified.json) · [12 类离线回放](reports/trial-replay.json) · [MCP 解析基准](reports/mcp-stream-local.json)
+
+[![CI](https://github.com/xypw/tracepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/xypw/tracepilot/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xypw/tracepilot)](https://github.com/xypw/tracepilot/releases/tag/v1.0.0)
 
 输入 Java 测试失败日志和定向测试类，助手会在隔离副本中复现故障、调查源码并验证候选补丁。试修通过后，开发者可以查看差异并审批。确认后系统再次核对文件指纹，在正式工作区写入并复测，失败时回滚。
 
 模型每轮只能选择受限的 `search`、`read`、`patch` 或 `stop` 动作；搜索、读取、隔离试修、路径校验、确认绑定、正式写入、测试、回滚和幂等回执都由确定性代码执行。离线模式仍使用固定规则规划器，仅用于安全流程回归。
+
+## 快速验证
+
+安装 requirements.txt 中的依赖，使用 Python 3.11+、Git 和 JDK 17。在仓库根目录执行下列命令，可验证同一次故障的录制与回放、审批前零写入，以及审批后重读源码的行为。测试使用仓库内置的可信 Java 用例，不调用外部模型。
+
+```sh
+python -m pytest tests/test_investigation_stream.py tests/test_live_log.py
+python -m scripts.replay_trials record reports/quick.tmp.json --target null-customer-name
+python -m scripts.replay_trials replay reports/quick.tmp.json --target null-customer-name
+```
+
+录制拒绝覆盖已有快照。重新录制时给两条命令换用同一个新文件名。
 
 ## 解决的问题
 
@@ -54,7 +68,7 @@ LangGraph 负责审批和执行状态，SQLite 保存检查点与幂等回执；
 
 正式执行回执绑定工作区、任务编号和补丁摘要；同一任务重试复用回执，新任务不能复用旧任务的成功结果。单个工作流实例对同一任务的审批串行处理，已接受的决定不能被相反决定覆盖。正式测试结束后再次核对目标文件，源码在测试期间变化则保留外部编辑并返回 `RESULT_UNKNOWN`。这些锁仅覆盖当前单实例用法，不构成跨进程审批保障。
 
-本轮 [审批与 Skill 修复验证](docs/review-fixes-20261005.md) 记录了 101 项通过、11 项明确跳过，以及 12 类离线故障的逐例断言；未进行外部真实模型评测或本轮 Docker 验收。
+历史 [审批与 Skill 修复验证](docs/review-fixes-20261005.md) 记录了 101 项通过、11 项明确跳过，以及 12 类离线故障的逐例断言；该次记录仅覆盖离线场景。
 
 统一文件与编译边界后的本机复核见[操作边界回归记录](docs/operation-boundaries-20261002.md)：59 项相关回归通过，10 项符号链接创建权限受限而跳过；另有真实 Windows 目录联接与 Docker 探针验证，以及 12 类固定离线故障的[逐例结果](reports/operation-boundaries-20261002.json)。
 
@@ -155,7 +169,7 @@ GitHub Actions 会运行 Python 测试、12 类离线端到端评测并构建 Do
 
 ## 历史验收记录
 
-历史报告中的项目名、命令和路径已统一为现名，评测数值沿用原记录。[核对原始报告和当时的源码](https://github.com/xypw/java-patch-assistant/tree/ef0605e1cc8a27a8070c1e083bd88863ae9b4446)。
+历史报告中的项目名、命令和路径已统一为现名，评测数值沿用原记录。[核对原始报告和当时的源码](https://github.com/xypw/tracepilot/tree/ef0605e1cc8a27a8070c1e083bd88863ae9b4446)。
 
 ## 既有任务升级
 

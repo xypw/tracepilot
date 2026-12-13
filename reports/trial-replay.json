@@ -1,0 +1,105 @@
+{
+  "scope": "synthetic fixtures; rule-generated actions; javac/java during capture only",
+  "runs": [
+    {
+      "mode": "record",
+      "targets": 1,
+      "stock": 11,
+      "passed": 12,
+      "failures": {}
+    },
+    {
+      "mode": "replay",
+      "targets": 1,
+      "stock": 11,
+      "passed": 12,
+      "failures": {}
+    }
+  ],
+  "cases": {
+    "null-customer-name": {
+      "patch_digest": "793cea7eaccd7e530f88b3b0dd4606f2542bdcefb194c6941a69ee27f6b3293a",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "refund-window-boundary": {
+      "patch_digest": "047c19e208fbd32806eae6fecdfaf485e0903a8e12201549cb9752941f5c7d14",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "null-ticket-priority": {
+      "patch_digest": "d4b866cd50cb2021f52395583f0d7835a134de86791534db26ba5fe6d1bf00df",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "integer-division": {
+      "patch_digest": "bd6502808ea16b88d2ad2a8c1260315fcb74e6a7077a85628974e75d775d8e3c",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "string-reference-comparison": {
+      "patch_digest": "065966dd68c6296e28b7227d098a7badb98160979c77e4457ba4a343c0611cd4",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "bigdecimal-scale-comparison": {
+      "patch_digest": "7bfb5bc20c93560b9b9adf786d462553592d10b40d0670ac976ca2d977a8068b",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "empty-average": {
+      "patch_digest": "0ae3e1cab8dbfb7cfcf8fea56ae0ee9d04412e1784f0f521ba34ec9792ef2428",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "list-loop-boundary": {
+      "patch_digest": "15a73e30172e58a406c39e52ac2a0e020d0f8a0d4d9b02adcdb667bfa02e3f84",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "status-case-comparison": {
+      "patch_digest": "a7dad27c7a2f05df76c21efc308413ab37a0aab3ed5c9f28cca99456c38b97e6",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "null-order-status": {
+      "patch_digest": "7c9c640316e5f5ec2b2d77b18d165829d36328e2ab923335ed7bbb96c08780a1",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "return-eligibility-boolean": {
+      "patch_digest": "9401bd106e574f6b70c8ef826343290dc96b2af98e7b6b9e875ad357f1c5ac6d",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    },
+    "order-total-overflow": {
+      "patch_digest": "9552a0c724ea3cad68a124a9b65b55a1662972190edbcffbdc7a5585799229f1",
+      "test_outcomes": [
+        false,
+        true
+      ]
+    }
+  }
+}

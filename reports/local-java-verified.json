@@ -1,0 +1,61 @@
+{
+  "fixture": "null-customer-name",
+  "model": "qwen3-vl:4b",
+  "budget": 3,
+  "requests": 1,
+  "actions": [
+    {
+      "action": "patch",
+      "relative_path": "src/main/java/demo/CustomerService.java",
+      "old_text": "return customerName.trim();",
+      "new_text": "return customerName == null ? \"anonymous\" : customerName.trim();",
+      "explanation": "The test expects displayName(null) to return \"anonymous\", but the current implementation throws NullPointerException when customerName is null. This patch handles null by returning \"anonymous\"."
+    }
+  ],
+  "passed": true,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "locate_stack_files",
+      "summary": "定位到2个候选文件"
+    },
+    {
+      "step": 2,
+      "tool": "run_targeted_test",
+      "summary": "已复现测试失败"
+    },
+    {
+      "step": 3,
+      "tool": "static_evidence",
+      "summary": "[{\"method\": \"src/main/java/demo/CustomerService.java:4#displayName\", \"commits\": [\"79a5942d1f831c277ca5049b3905c20250cb2e30\"], \"upstream\": [], \"downstream\": [], \"callers\": [\"src/test/java/demo/CustomerServiceTest.java:4#main\"], \"callees\": []}, {\"method\": \"src/test/java/demo/CustomerServiceTest.java:4#main\", \"commits\": [\"79a5942d1f831c277ca5049b3905c20250cb2e30\"], \"upstream\": [], \"downstream\": [], \"callers\": [], \"callees\": [\"src/main/java/demo/CustomerService.java:4#displayName\"]}]"
+    },
+    {
+      "step": 4,
+      "tool": "read_code",
+      "summary": "读取 src/main/java/demo/CustomerService.java"
+    },
+    {
+      "step": 5,
+      "tool": "read_code",
+      "summary": "读取 src/test/java/demo/CustomerServiceTest.java"
+    },
+    {
+      "step": 6,
+      "tool": "trial_patch",
+      "summary": "第 1 次隔离试修：定向测试通过"
+    },
+    {
+      "step": 7,
+      "tool": "regression_gate",
+      "summary": "隔离试修通过，已回放 1 项测试"
+    },
+    {
+      "step": 8,
+      "tool": "propose_patch",
+      "summary": "The test expects displayName(null) to return \"anonymous\", but the current implementation throws NullPointerException when customerName is null. This patch handles null by returning \"anonymous\"."
+    }
+  ],
+  "status": "WAITING_APPROVAL",
+  "unchanged_until_approval": true,
+  "diff": "--- a/src/main/java/demo/CustomerService.java\n+++ b/src/main/java/demo/CustomerService.java\n@@ -2,7 +2,7 @@\n \n public class CustomerService {\n     public String displayName(String customerName) {\n-        return customerName.trim();\n+        return customerName == null ? \"anonymous\" : customerName.trim();\n     }\n }\n \n"
+}

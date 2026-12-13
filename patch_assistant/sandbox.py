@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
 
+from patch_assistant.process_scope import ChildGroup, check_cancelled
 from patch_assistant.models import TestResult
 from patch_assistant.security import WorkspacePolicy
 
@@ -70,10 +71,11 @@ class DockerJavacSandboxRunner:
 
     def _run_bounded(self, command: list[str], cid_file: Path) -> tuple[int, str]:
         """Drain both output streams with bounded memory and a total byte budget."""
-        process = subprocess.Popen(
+        group = ChildGroup(
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL, shell=False, env=os.environ.copy(),
         )
+        process = group.process
         chunks: Queue[bytes | BaseException | None] = Queue(maxsize=8)
         stop_reader = Event()
 
@@ -106,6 +108,11 @@ class DockerJavacSandboxRunner:
         finished = False
         try:
             while not finished:
+                try:
+                    check_cancelled()
+                except RuntimeError:
+                    self._stop_container(cid_file)
+                    raise
                 remaining = deadline - monotonic()
                 if remaining <= 0:
                     self._stop_container(cid_file)
@@ -126,20 +133,30 @@ class DockerJavacSandboxRunner:
                         raise SandboxUnavailable("沙箱输出超过总预算，容器已停止")
                     tail.extend(chunk)
                     del tail[:-4000]
-            try:
-                return_code = process.wait(timeout=max(0.001, deadline - monotonic()))
-            except subprocess.TimeoutExpired as error:
-                self._stop_container(cid_file)
-                raise SandboxUnavailable("受限 Java 测试超时，容器已停止") from error
+            while process.poll() is None:
+                try:
+                    check_cancelled()
+                except RuntimeError:
+                    self._stop_container(cid_file)
+                    raise
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    self._stop_container(cid_file)
+                    raise SandboxUnavailable("受限 Java 测试超时，容器已停止")
+                try:
+                    process.wait(timeout=min(0.1, remaining))
+                except subprocess.TimeoutExpired:
+                    continue
+            return_code = process.returncode
             return return_code, tail.decode("utf-8", errors="replace")
         finally:
             stop_reader.set()
-            if process.poll() is None:
-                process.kill()
-            process.wait(timeout=15)
-            reader.join(timeout=2)
-            if process.stdout is not None:
-                process.stdout.close()
+            try:
+                group.stop()
+            finally:
+                reader.join(timeout=2)
+                if process.stdout is not None:
+                    process.stdout.close()
 
     def run(self, test_target: str) -> TestResult:
         if not self._TARGET.fullmatch(test_target):

@@ -1,0 +1,66 @@
+[
+  {
+    "payload_bytes": 1048576,
+    "chunk_bytes": 262144,
+    "transport": "stdio",
+    "rounds": 20,
+    "concat_rescan": {
+      "median_ms": 2.402,
+      "p95_ms": 2.713,
+      "peak_python_bytes": 4196402
+    },
+    "incremental": {
+      "median_ms": 1.318,
+      "p95_ms": 1.554,
+      "peak_python_bytes": 2101013
+    }
+  },
+  {
+    "payload_bytes": 1048576,
+    "chunk_bytes": 262144,
+    "transport": "sse",
+    "rounds": 20,
+    "concat_rescan": {
+      "median_ms": 3.175,
+      "p95_ms": 3.336,
+      "peak_python_bytes": 5245102
+    },
+    "incremental": {
+      "median_ms": 1.837,
+      "p95_ms": 2.082,
+      "peak_python_bytes": 2101020
+    }
+  },
+  {
+    "payload_bytes": 16777216,
+    "chunk_bytes": 262144,
+    "transport": "stdio",
+    "rounds": 20,
+    "concat_rescan": {
+      "median_ms": 189.002,
+      "p95_ms": 224.721,
+      "peak_python_bytes": 67110962
+    },
+    "incremental": {
+      "median_ms": 31.62,
+      "p95_ms": 34.208,
+      "peak_python_bytes": 33564672
+    }
+  },
+  {
+    "payload_bytes": 16777216,
+    "chunk_bytes": 262144,
+    "transport": "sse",
+    "rounds": 20,
+    "concat_rescan": {
+      "median_ms": 282.726,
+      "p95_ms": 316.676,
+      "peak_python_bytes": 83888302
+    },
+    "incremental": {
+      "median_ms": 33.183,
+      "p95_ms": 37.515,
+      "peak_python_bytes": 33564691
+    }
+  }
+]
